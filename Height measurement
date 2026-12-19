@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Height Detector</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:linear-gradient(135deg,#071b33,#126b82);
+ color:white;font-family:Arial;
+ text-align:center;
+}
+.container{
+ max-width:450px;margin:25px auto;
+ padding:22px;background:#ffffff16;
+ border-radius:22px;
+}
+h1{color:#55e6ff}
+video{
+ width:100%;border-radius:15px;
+ background:#111;
+ transform:scaleX(-1);
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:10px;
+ background:#00d6ae;color:#062c35;
+ font-size:17px;font-weight:bold;
+}
+input{
+ width:100%;padding:13px;
+ border-radius:9px;border:0;margin-top:8px;
+}
+.result{
+ margin-top:20px;padding:15px;
+ background:#ffffff18;border-radius:12px;
+}
+.small{font-size:12px;color:#cbdce5}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>📏 AI Height Detector</h1>
+<p>Camera Based Height Estimator</p>
+
+<video id="video" autoplay playsinline muted></video>
+
+<button onclick="startCamera()">📸 Open Camera</button>
+
+<p>अपनी पहले से मापी हुई लंबाई (CM) डालकर कैलिब्रेशन करें:</p>
+<input id="known" type="number" placeholder="Example: 170">
+
+<button onclick="calibrate()">Calibrate</button>
+<button onclick="stopCamera()">Stop Camera</button>
+
+<div class="result">
+<h2 id="status">Camera बंद है</h2>
+<p id="output">अभी कोई माप उपलब्ध नहीं है</p>
+</div>
+
+<p class="small">
+यह डेमो कैमरा खोलता है। सटीक ऊँचाई मापने के लिए
+ज्ञात स्केल और दूरी के साथ अलग कैलिब्रेशन जरूरी है।
+</p>
+
+</div>
+
+<script>
+let stream = null;
+
+async function startCamera(){
+ try{
+  stream = await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"environment"},
+   audio:false
+  });
+
+  document.getElementById("video").srcObject=stream;
+  document.getElementById("status").innerText="Camera चालू है";
+  document.getElementById("output").innerText=
+   "कैमरा तैयार है। अभी वास्तविक ऊँचाई का अनुमान उपलब्ध नहीं है।";
+
+ }catch(e){
+  alert("Camera permission दें और HTTPS वेबसाइट खोलें।");
+ }
+}
+
+function calibrate(){
+ let h=Number(document.getElementById("known").value);
+
+ if(h<50 || h>250){
+  alert("Valid height डालें");
+  return;
+ }
+
+ document.getElementById("status").innerText="Calibration जानकारी मिली";
+ document.getElementById("output").innerText=
+  "दर्ज की गई लंबाई: "+h+" CM";
+}
+
+function stopCamera(){
+ if(stream){
+  stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+ }
+ document.getElementById("video").srcObject=null;
+ document.getElementById("status").innerText="Camera बंद है";
+}
+</script>
+</body>
+</html>
